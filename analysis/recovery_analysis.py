@@ -129,17 +129,24 @@ def figure_recovery_index(markets, total):
     # is 77% of Macau's total gap even though its index (87.7%) looks mild.
     # The denominator is the *published* total change, not the sum of the
     # markets DSEC breaks out, so this matches the headline gap.
+    #
+    # Placement matters here. The callout sits in the blank space immediately
+    # left of the Mainland China bar, on that market's own row, so it reads as
+    # belonging to Mainland China and no leader line has to cross Thailand,
+    # Malaysia or any other market to reach it. (An earlier version anchored
+    # the text at the top-left with a diagonal leader, which put it level with
+    # Indonesia and Singapore and made it look like their caption.)
     mainland = markets[markets["market"] == "Mainland China"].iloc[0]
     mainland_y = int(markets.index[markets["market"] == "Mainland China"][0])
     total_change = float(total["change"].iloc[0])
-    ax.annotate(
-        f"Mainland China: {mainland['change'] / 1e6:.2f}M visitors vs 2019 —\n"
-        f"{mainland['change'] / total_change * 100:.0f}% of Macau's total shortfall, "
-        f"because it is {mainland['y2024'] / float(total['y2024'].iloc[0]) * 100:.0f}% "
+    gap_share = mainland["change"] / total_change * 100
+    arrivals_share = mainland["y2024"] / float(total["y2024"].iloc[0]) * 100
+    ax.text(
+        mainland["index"] - 13.0, mainland_y,
+        f"Mainland China: {mainland['change'] / 1e6:.2f}M visitors vs 2019\n"
+        f"{gap_share:.0f}% of Macau's total shortfall, on {arrivals_share:.0f}% "
         f"of all arrivals",
-        xy=(mainland["index"] - 2, mainland_y), xytext=(36, 1.4),
-        fontsize=9.2, color="#333333", ha="left", va="center",
-        arrowprops=dict(arrowstyle="-", color="#999999", lw=1, shrinkA=4, shrinkB=4),
+        ha="right", va="center", fontsize=9.2, color="#333333", linespacing=1.45,
     )
     japan = markets[markets["market"] == "Japan"].iloc[0]
     japan_y = int(markets.index[markets["market"] == "Japan"][0])
@@ -398,6 +405,9 @@ def report(markets, total, residual):
     print("=" * 68)
     print("Macau visitor arrivals: 2019 vs 2024")
     print("=" * 68)
+    print("Percentages below are exact to one decimal. README.md quotes them")
+    print("rounded to a whole number, and each rounding is labelled as such.")
+    print("-" * 68)
     print(f"Arrivals 2019 : {total19:,.0f}")
     print(f"Arrivals 2024 : {total24:,.0f}  ({total24 / total19 * 100:.1f}% of 2019)")
     print(f"Total shortfall: {shortfall:,.0f}")
@@ -413,10 +423,12 @@ def report(markets, total, residual):
     print(f"Markets above the 2019 baseline: {len(above)} "
           f"({', '.join(above['market'])})")
     mainland = markets.loc[markets["market"] == "Mainland China"].iloc[0]
+    arrivals_share = mainland["y2024"] / total24 * 100
+    gap_share = mainland["change"] / (total24 - total19) * 100
     print(f"Mainland China share of arrivals 2024: "
-          f"{mainland['y2024'] / total24 * 100:.1f}%")
+          f"{arrivals_share:.1f}%  (README quotes {arrivals_share:.0f}%)")
     print(f"Mainland China share of the shortfall: "
-          f"{mainland['change'] / (total24 - total19) * 100:.1f}%")
+          f"{gap_share:.1f}%  (README quotes {gap_share:.0f}%)")
     print("-" * 68)
     print("Stay type")
     for year in (2019, 2024):

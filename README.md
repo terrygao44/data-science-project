@@ -86,8 +86,11 @@ repository.
   encodes region using colourblind-safe Okabe-Ito hues; every value is printed so
   the chart works in grayscale or print without hover; the stay-type composition
   is a separate facet because it is a share, not a ratio to 2019.
-- Each figure carries its own data note, and the eleven numbers quoted in this
-  README can be reproduced exactly by running the script.
+- Each figure carries its own data note, and every number quoted in this README is
+  printed by the script. Percentages in the prose are those values rounded to a
+  whole number (76.6% → **77%**, 70.1% → **70%**, 101.4% → **101%**, 77.2% →
+  "23% below"): the console output labels each rounding, so a reader checking the
+  figures against the printout is not left thinking they ran it wrong.
 
 ## How to run the analysis
 
